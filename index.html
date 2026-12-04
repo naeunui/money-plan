@@ -2273,9 +2273,9 @@
     }
 
     function deleteItemById(id) {
-      var entry = findEntry(id);
-      if (!entry) return;
       var key = currentKey();
+      var entry = findEntry(id, key);
+      if (!entry) return;
       if (entry.recurring) {
         state.recurring = state.recurring.filter(function (x) { return x.id !== id; });
       } else {
@@ -2289,6 +2289,42 @@
       saveState();
       render();
       toast('삭제했어요');
+    }
+
+    /* --- 스와이프 휴지통 ---
+       휴지통은 click만으로 처리한다. 다만 iOS에서는 스와이프 직후의 탭에 click이
+       아예 오지 않을 때가 있어, 휴지통을 누른 손가락이 그 위에서 떨어지면
+       pointerup에서도 같은 삭제를 실행한다. 같은 항목이 두 번 지워지지 않도록
+       잠깐 잠그고, 삭제는 한 곳(handleTrashButton)에서만 한다. */
+    var trashPress = null;
+    var trashTap = { key: '', at: 0 };
+
+    function deletePlanItemById(id) {
+      planRemoveItem(id);
+      saveState();
+      render();
+      toast('삭제했어요');
+    }
+
+    function handleTrashButton(btn) {
+      if (!btn) return false;
+      var key = btn.dataset.del || btn.dataset.pdel || '';
+      if (!key) return false;
+      var t = Date.now();
+      if (trashTap.key === key && t - trashTap.at < 800) return true;
+      trashTap.key = key;
+      trashTap.at = t;
+      if (btn.dataset.del) deleteItemById(btn.dataset.del);
+      else deletePlanItemById(btn.dataset.pdel);
+      return true;
+    }
+
+    function trashButtonAt(node, x, y) {
+      var btn = (node && node.closest) ? node.closest('.swipe-del') : null;
+      if (!btn) return null;
+      var hit = document.elementFromPoint(x, y);
+      if (!hit || !hit.closest || hit.closest('.swipe-del') !== btn) return null;
+      return btn;
     }
 
     function removeFromOrder(id) {
@@ -2420,7 +2456,8 @@
       };
 
       el.cardGrid.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('[data-del]')) return;
+        var delBtn = e.target.closest('[data-del]');
+        if (delBtn) { trashPress = { id: e.pointerId, btn: delBtn }; return; }
         var handle = e.target.closest('[data-handle]');
         if (handle) {
           var hItem = handle.closest('.item');
@@ -2494,10 +2531,17 @@
 
       document.addEventListener('pointerup', function (e) {
         finishSwipe(e);
+        if (trashPress && e.pointerId === trashPress.id) {
+          var pressed = trashPress;
+          trashPress = null;
+          var tbtn = trashButtonAt(pressed.btn, e.clientX, e.clientY);
+          if (tbtn) handleTrashButton(tbtn);
+        }
         if (!drag || e.pointerId !== drag.pointerId) return;
         endDrag();
       });
       document.addEventListener('pointercancel', function (e) {
+        if (trashPress && e.pointerId === trashPress.id) trashPress = null;
         finishSwipe(e);
         if (!drag || e.pointerId !== drag.pointerId) return;
         endDrag();
@@ -2527,7 +2571,10 @@
           }
         }, { passive: false });
 
-        document.addEventListener('touchend', function () {
+        document.addEventListener('touchend', function (e) {
+          var ct = e.changedTouches && e.changedTouches[0];
+          var tEl = (e.target && e.target.closest) ? e.target.closest('.swipe-del') : null;
+          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY)) handleTrashButton(tEl);
           if (!drag || drag.pointerId !== 'touch') return;
           endDrag();
           touchId = null;
@@ -2950,7 +2997,9 @@
       };
 
       el.planWrap.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('[data-pdel]') || e.target.closest('[data-pcheck]')) return;
+        var pdelBtn = e.target.closest('[data-pdel]');
+        if (pdelBtn) { trashPress = { id: e.pointerId, btn: pdelBtn }; return; }
+        if (e.target.closest('[data-pcheck]')) return;
         var handle = e.target.closest('[data-pgrip]');
         if (handle) {
           var hItem = handle.closest('.pitem');
@@ -3024,10 +3073,17 @@
 
       document.addEventListener('pointerup', function (e) {
         finishPSwipe(e);
+        if (trashPress && e.pointerId === trashPress.id) {
+          var pressed = trashPress;
+          trashPress = null;
+          var tbtn = trashButtonAt(pressed.btn, e.clientX, e.clientY);
+          if (tbtn) handleTrashButton(tbtn);
+        }
         if (!pdrag || e.pointerId !== pdrag.pointerId) return;
         endPlanDrag();
       });
       document.addEventListener('pointercancel', function (e) {
+        if (trashPress && e.pointerId === trashPress.id) trashPress = null;
         finishPSwipe(e);
         if (!pdrag || e.pointerId !== pdrag.pointerId) return;
         endPlanDrag();
@@ -3056,7 +3112,10 @@
           }
         }, { passive: false });
 
-        document.addEventListener('touchend', function () {
+        document.addEventListener('touchend', function (e) {
+          var ct = e.changedTouches && e.changedTouches[0];
+          var tEl = (e.target && e.target.closest) ? e.target.closest('.swipe-del') : null;
+          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY)) handleTrashButton(tEl);
           if (!pdrag || pdrag.pointerId !== 'touch') return;
           endPlanDrag();
           touchId = null;
@@ -3222,7 +3281,7 @@
         var del = e.target.closest('[data-del]');
         if (del) {
           e.stopPropagation();
-          deleteItemById(del.dataset.del);
+          handleTrashButton(del);
           return;
         }
         var chk = e.target.closest('[data-check]');
@@ -3321,10 +3380,7 @@
         var pdel = e.target.closest('[data-pdel]');
         if (pdel) {
           e.stopPropagation();
-          planRemoveItem(pdel.dataset.pdel);
-          saveState();
-          render();
-          toast('삭제했어요');
+          handleTrashButton(pdel);
           return;
         }
         var mv = e.target.closest('[data-pmove]');
