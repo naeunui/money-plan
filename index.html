@@ -2327,6 +2327,21 @@
       return btn;
     }
 
+    /* 휴지통을 pointerup에서 먼저 삭제하면, 같은 탭의 click이 목록이 올라온 뒤의 다른 항목에
+       떨어져 수정창이 열릴 수 있다. 같은 자리에서 곧바로 오는 click 하나만 막는다. */
+    function sinkStrayTap(x, y) {
+      var until = Date.now() + 400;
+      var kill = function (ev) {
+        var near = Math.abs((ev.clientX || 0) - x) < 12 && Math.abs((ev.clientY || 0) - y) < 12;
+        if (Date.now() > until || !near) { document.removeEventListener('click', kill, true); return; }
+        ev.stopPropagation();
+        ev.preventDefault();
+        document.removeEventListener('click', kill, true);
+      };
+      document.addEventListener('click', kill, true);
+      setTimeout(function () { document.removeEventListener('click', kill, true); }, 450);
+    }
+
     function removeFromOrder(id) {
       ['income', 'fixed'].forEach(function (g) {
         state.order.global[g] = (state.order.global[g] || []).filter(function (x) { return x !== id; });
@@ -2535,7 +2550,7 @@
           var pressed = trashPress;
           trashPress = null;
           var tbtn = trashButtonAt(pressed.btn, e.clientX, e.clientY);
-          if (tbtn) handleTrashButton(tbtn);
+          if (tbtn && handleTrashButton(tbtn)) sinkStrayTap(e.clientX, e.clientY);
         }
         if (!drag || e.pointerId !== drag.pointerId) return;
         endDrag();
@@ -2574,7 +2589,7 @@
         document.addEventListener('touchend', function (e) {
           var ct = e.changedTouches && e.changedTouches[0];
           var tEl = (e.target && e.target.closest) ? e.target.closest('.swipe-del') : null;
-          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY)) handleTrashButton(tEl);
+          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY) && handleTrashButton(tEl)) sinkStrayTap(ct.clientX, ct.clientY);
           if (!drag || drag.pointerId !== 'touch') return;
           endDrag();
           touchId = null;
@@ -3077,7 +3092,7 @@
           var pressed = trashPress;
           trashPress = null;
           var tbtn = trashButtonAt(pressed.btn, e.clientX, e.clientY);
-          if (tbtn) handleTrashButton(tbtn);
+          if (tbtn && handleTrashButton(tbtn)) sinkStrayTap(e.clientX, e.clientY);
         }
         if (!pdrag || e.pointerId !== pdrag.pointerId) return;
         endPlanDrag();
@@ -3115,7 +3130,7 @@
         document.addEventListener('touchend', function (e) {
           var ct = e.changedTouches && e.changedTouches[0];
           var tEl = (e.target && e.target.closest) ? e.target.closest('.swipe-del') : null;
-          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY)) handleTrashButton(tEl);
+          if (tEl && ct && trashButtonAt(tEl, ct.clientX, ct.clientY) && handleTrashButton(tEl)) sinkStrayTap(ct.clientX, ct.clientY);
           if (!pdrag || pdrag.pointerId !== 'touch') return;
           endPlanDrag();
           touchId = null;
