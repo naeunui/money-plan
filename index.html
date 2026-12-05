@@ -49,6 +49,19 @@
       --mark-out: #E0455A;
       --shadow: 0 1px 2px rgba(38, 25, 29, .04), 0 10px 26px rgba(38, 25, 29, .06);
       --radius: 18px;
+      /* 지출 카드 반전색 */
+      --inv-card: #3B2A31;
+      --inv-card-2: #4A363D;
+      --inv-text: #FDF5F7;
+      --inv-muted: #C7A8B2;
+      --inv-line: #57414A;
+      --inv-line-strong: #6E545E;
+      --inv-accent: #EFA8BD;
+      --inv-accent-soft: #5A404A;
+      --inv-accent-ink: #F7CFDA;
+      --inv-on-accent: #3B2A31;
+      --inv-amt-in: #A6C4E8;
+      --inv-amt-out: #F2A9B4;
     }
     body[data-theme="mono"] {
       --bg: #F3F3F3;
@@ -84,6 +97,19 @@
       --mark-in: #2F6FEB;
       --mark-out: #D8424C;
       --shadow: none;
+      /* 지출 카드 반전색 */
+      --inv-card: #0B0B0B;
+      --inv-card-2: #1C1C1C;
+      --inv-text: #FFFFFF;
+      --inv-muted: #A8A8A8;
+      --inv-line: #2C2C2C;
+      --inv-line-strong: #414141;
+      --inv-accent: #FFFFFF;
+      --inv-accent-soft: #262626;
+      --inv-accent-ink: #EDEDED;
+      --inv-on-accent: #0B0B0B;
+      --inv-amt-in: #7BA4D8;
+      --inv-amt-out: #E08B90;
     }
     body[data-theme="dark"] {
       --bg: #0B0B0D;
@@ -119,6 +145,19 @@
       --mark-in: #6E9BF2;
       --mark-out: #F0656B;
       --shadow: none;
+      /* 지출 카드 반전색 */
+      --inv-card: #F7F7F8;
+      --inv-card-2: #EBEBEF;
+      --inv-text: #0B0B0D;
+      --inv-muted: #6E6E76;
+      --inv-line: #E0E0E5;
+      --inv-line-strong: #C9C9D0;
+      --inv-accent: #0B0B0D;
+      --inv-accent-soft: #E2E2E7;
+      --inv-accent-ink: #26262C;
+      --inv-on-accent: #FFFFFF;
+      --inv-amt-in: #3B6998;
+      --inv-amt-out: #C2454C;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -146,12 +185,12 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-mark {
-      width: 32px; height: 32px; border-radius: 10px; flex: none;
+      width: 38px; height: 38px; border-radius: 12px; flex: none;
       background: var(--accent); color: var(--on-accent);
       display: grid; place-items: center;
     }
-    .brand-mark svg { width: 19px; height: 19px; }
-    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
 
     .theme-btn {
       display: flex; align-items: center; gap: 8px; flex: none;
@@ -168,19 +207,19 @@
     .monthbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 10px; }
     .month-nav { display: flex; align-items: center; gap: 5px; }
     .icon-btn {
-      width: 40px; height: 40px; border-radius: 13px; flex: none;
+      width: 46px; height: 46px; border-radius: 15px; flex: none;
       border: 1px solid var(--line-strong); background: var(--card); color: var(--text);
       display: grid; place-items: center; cursor: pointer;
     }
-    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn svg { width: 23px; height: 23px; }
     .month-title {
       display: flex; align-items: center; justify-content: center; gap: 4px;
-      font-size: 20px; font-weight: 800; letter-spacing: -.5px; min-width: 118px; text-align: center;
-      padding: 6px 4px; margin: 0; border: none; background: transparent;
+      font-size: 24px; font-weight: 800; letter-spacing: -.6px; min-width: 136px; text-align: center;
+      padding: 6px 6px; margin: 0; border: none; background: transparent;
       color: var(--text); font-family: inherit; cursor: pointer; border-radius: 12px;
     }
     .month-title:active { background: var(--card-2); }
-    .month-title svg { width: 15px; height: 15px; opacity: .5; flex: none; }
+    .month-title svg { width: 17px; height: 17px; opacity: .5; flex: none; }
     .pill {
       font-size: 13.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap;
@@ -191,7 +230,7 @@
       position: relative;
       background: var(--sum-bg); color: var(--sum-fg);
       border: 1px solid var(--sum-line);
-      border-radius: 22px; padding: 16px 18px 14px; margin: 92px 0 10px;
+      border-radius: 22px; padding: 16px 18px 14px; margin: 104px 0 10px;
     }
     .mering-cat {
       position: absolute;
@@ -272,6 +311,27 @@
     .card-sum.out { color: var(--amt-out); }
     .card-sum.zero { color: var(--muted); }
     .card-sum.deferred { color: var(--muted); }
+
+    /* ---------- 지출 카드(고정지출 · 이번달 지출 · 신용카드) 색 반전 ---------- */
+    .card-inv {
+      color: var(--inv-text);
+      --card: var(--inv-card);
+      --card-2: var(--inv-card-2);
+      --text: var(--inv-text);
+      --muted: var(--inv-muted);
+      --line: var(--inv-line);
+      --line-strong: var(--inv-line-strong);
+      --accent: var(--inv-accent);
+      --accent-soft: var(--inv-accent-soft);
+      --accent-ink: var(--inv-accent-ink);
+      --on-accent: var(--inv-on-accent);
+      --in: var(--inv-text);
+      --out: var(--inv-text);
+      --amt-in: var(--inv-amt-in);
+      --amt-out: var(--inv-amt-out);
+      --warn: var(--inv-amt-out);
+      --warn-soft: var(--inv-accent-soft);
+    }
 
     /* ---------- 신용카드 카드(2×2 아래 전체 폭) ---------- */
     .credit-wrap { margin-top: 9px; }
@@ -1736,7 +1796,7 @@
           '<button type="button" data-add="' + group + '">' + icon('plus') + '추가하기</button></div>';
       }
 
-      return '<section class="card" data-group="' + group + '">' +
+      return '<section class="card' + (meta.type === 'expense' ? ' card-inv' : '') + '" data-group="' + group + '">' +
         '<div class="card-head">' +
           '<h2 class="card-title">' + icon(GROUP_ICON[group]) + '<span>' + meta.title + '</span></h2>' +
           '<button class="add-mini" type="button" data-add="' + group + '" aria-label="' + meta.title + ' 추가">' + icon('plus') + '</button>' +
