@@ -97,19 +97,19 @@
       --mark-in: #2F6FEB;
       --mark-out: #D8424C;
       --shadow: none;
-      /* 지출 카드 반전색 */
-      --inv-card: #0B0B0B;
-      --inv-card-2: #1C1C1C;
+      /* 지출 카드 반전색 (화이트 테마는 검정 대신 살짝 어두운 회색) */
+      --inv-card: #3A3A3E;
+      --inv-card-2: #4B4B51;
       --inv-text: #FFFFFF;
-      --inv-muted: #A8A8A8;
-      --inv-line: #2C2C2C;
-      --inv-line-strong: #414141;
+      --inv-muted: #D0D0D6;
+      --inv-line: #4E4E55;
+      --inv-line-strong: #56565D;
       --inv-accent: #FFFFFF;
-      --inv-accent-soft: #262626;
-      --inv-accent-ink: #EDEDED;
-      --inv-on-accent: #0B0B0B;
-      --inv-amt-in: #7BA4D8;
-      --inv-amt-out: #E08B90;
+      --inv-accent-soft: #5F5F68;
+      --inv-accent-ink: #F7F7FA;
+      --inv-on-accent: #26262B;
+      --inv-amt-in: #A9C6EE;
+      --inv-amt-out: #FFB0B4;
     }
     body[data-theme="dark"] {
       --bg: #0B0B0D;
@@ -336,7 +336,7 @@
     /* ---------- 신용카드 카드(2×2 아래 전체 폭) ---------- */
     .credit-wrap { margin-top: 9px; }
     .credit-wrap .card { display: flex; flex-direction: column; }
-    .credit-hint { font-size: 13px; color: var(--muted); margin: -4px 0 9px; line-height: 1.4; }
+    .credit-hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.4; }
     .chip-row { display: flex; gap: 6px; }
     .chip-opt {
       flex: 1; padding: 10px 4px; border-radius: 11px; border: 1px solid var(--line-strong);
@@ -344,6 +344,73 @@
       font-size: 14px; font-weight: 800; cursor: pointer; letter-spacing: -.2px;
     }
     .chip-opt.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+    /* ---------- 신용카드 3분할 (K · S · N) ---------- */
+    .credit-cols {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px; align-items: stretch;
+    }
+    .credit-col {
+      min-width: 0; display: flex; flex-direction: column; gap: 5px;
+      background: var(--card-2); border-radius: 12px; padding: 6px 5px 5px;
+    }
+    .credit-col-head {
+      width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 0; margin: 0; border: none; background: transparent;
+      color: inherit; font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .credit-col-head:active { opacity: .7; }
+    .credit-col-body { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card[data-group="credit"].is-collapsed .credit-col-body { display: none; }
+    .credit-title {
+      border: none; background: transparent; padding: 0; margin: 0;
+      color: inherit; font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .credit-chev { display: inline-grid; place-items: center; flex: none; color: var(--muted); margin-left: 1px; }
+    .credit-chev svg { width: 15px; height: 15px; transition: transform .18s ease; }
+    .card[data-group="credit"].is-open .credit-chev svg { transform: rotate(180deg); }
+    .credit-col-name {
+      align-self: flex-start;
+      display: inline-grid; place-items: center;
+      min-width: 22px; height: 20px; padding: 0 7px;
+      border-radius: 7px;
+      background: var(--accent-soft); color: var(--accent-ink);
+      font-size: 12.5px; font-weight: 800; letter-spacing: .3px;
+    }
+    .credit-col-sum {
+      font-size: 13px; font-weight: 800; letter-spacing: -.3px;
+      font-variant-numeric: tabular-nums; color: var(--inv-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .credit-col-sum.zero { color: var(--muted); }
+    .credit-empty { font-size: 11.5px; color: var(--muted); padding: 3px 1px; line-height: 1.3; }
+    .credit-add {
+      margin-top: auto;
+      width: 100%; min-height: 30px; padding: 4px 0;
+      display: grid; place-items: center;
+      border: 1px dashed var(--line-strong); border-radius: 10px;
+      background: transparent; color: var(--muted);
+      font-family: inherit; cursor: pointer;
+    }
+    .credit-add svg { width: 14px; height: 14px; }
+    .credit-add:active { background: var(--card-2); }
+    .credit-col .item { padding: 6px 6px 7px; border-radius: 10px; background: var(--card); }
+    .credit-col .i-top { gap: 4px; }
+    .credit-col .chk { width: 17px; height: 17px; border-radius: 5px; }
+    .credit-col .chk svg { width: 10px; height: 10px; }
+    .credit-col .i-name { font-size: 12px; }
+    .credit-col .i-grip { width: 13px; height: 22px; opacity: .55; }
+    .credit-col .i-grip svg { width: 10px; height: 14px; }
+    .credit-col .priv-edit { width: 21px; height: 21px; }
+    .credit-col .priv-edit svg { width: 12px; height: 12px; }
+    .credit-col .i-sub { margin-top: 3px; gap: 3px; flex-wrap: wrap; row-gap: 1px; }
+    .credit-col .i-amt { font-size: 12.5px; letter-spacing: -.5px; }
+    .credit-col .i-meta { font-size: 10px; flex: 0 0 auto; }
+    .credit-col .more-btn { margin-top: 0; padding: 7px 2px; font-size: 11.5px; border-radius: 9px; }
+    .credit-col .swipe-wrap { border-radius: 10px; --sw: 38px; }
+    .credit-col .swipe-del svg { width: 14px; height: 14px; }
+    .credit-legacy { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .credit-legacy-head { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
 
     .item-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .item {
@@ -412,7 +479,7 @@
     .card[data-group="fixed"] .i-amt { font-size: 14.5px; }
     .card[data-group="fixed"] .i-meta { font-size: 11.5px; }
     .card.drop-over { border-color: var(--accent); background: var(--accent-soft); }
-    .swipe-wrap { position: relative; overflow: hidden; border-radius: 12px; }
+    .swipe-wrap { position: relative; overflow: hidden; border-radius: 12px; --sw: 50px; }
     .card[data-group="fixed"] .swipe-wrap { border-radius: 10px; }
     .swipe-wrap > .item,
     .swipe-wrap > .pitem {
@@ -422,9 +489,9 @@
     .swipe-wrap.swiping > .item,
     .swipe-wrap.swiping > .pitem { transition: none; }
     .swipe-wrap.swiped > .item,
-    .swipe-wrap.swiped > .pitem { transform: translate3d(-50px, 0, 0); }
+    .swipe-wrap.swiped > .pitem { transform: translate3d(calc(var(--sw) * -1), 0, 0); }
     .swipe-del {
-      position: absolute; top: 0; right: 0; bottom: 0; width: 52px; z-index: 1;
+      position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--sw) + 2px); z-index: 1;
       border: none; background: #E53935; color: #FFFFFF;
       display: grid; place-items: center; cursor: pointer; padding: 0;
       opacity: 0; pointer-events: none; transition: opacity .12s ease;
@@ -884,7 +951,7 @@
         <div class="chip-row" id="cardSeg">
           <button type="button" class="chip-opt active" data-card-pick="K">신용카드K</button>
           <button type="button" class="chip-opt" data-card-pick="S">신용카드S</button>
-          <button type="button" class="chip-opt" data-card-pick="">기타</button>
+          <button type="button" class="chip-opt" data-card-pick="N">신용카드N</button>
         </div>
       </div>
 
@@ -1103,10 +1170,10 @@
     var STORAGE_KEY = 'money_plan_v1';
 
     var CATS_FIXED = ['주거·관리', '통신', '구독', '교통', '할부', '이자', '원금', '저축·적금', '기타'];
-    var CATS_MONTHLY = ['경조사비', '후불', '쇼핑', '식비·모임', '의료·미용', '기타'];
+    var CATS_MONTHLY = ['경조사비', '후불', '후불K', '후불S', '후불N', '쇼핑', '식비·모임', '의료·미용', '기타'];
     var CATS_CREDIT = ['신용카드'];
-    var CARD_NAME = { K: '신용카드K', S: '신용카드S' };
-    var CARD_BILL_NAME = { K: '후불K', S: '후불S', other: '전달 신용카드' };
+    var CARD_NAME = { K: '신용카드K', S: '신용카드S', N: '신용카드N' };
+    var CARD_BILL_NAME = { K: '후불K', S: '후불S', N: '후불N', other: '전달 신용카드' };
     var CATS_WINDFALL = ['당근', '용돈', '기타'];
     var CATS_PLAN = ['뷰티', '패션', '전자기기', '음식', '취미', '기타'];
     var CATS_POINT = ['기프트카드', '네이버 포인트', '기타'];
@@ -1299,7 +1366,7 @@
       if (raw.group && ['income', 'windfall', 'fixed', 'monthly', 'credit'].indexOf(raw.group) !== -1) {
         item.group = raw.group;
       }
-      if (raw.card === 'K' || raw.card === 'S') item.card = raw.card;
+      if (raw.card === 'K' || raw.card === 'S' || raw.card === 'N') item.card = raw.card;
       var inst = raw.installment;
       if (inst && inst.startMonth && /^\d{4}-\d{2}$/.test(String(inst.startMonth))) {
         var startNo = Math.max(1, Math.round(Number(inst.startNo) || 1));
@@ -1517,24 +1584,25 @@
     }
 
     function creditSumsOf(key) {
-      var sums = { K: 0, S: 0, other: 0 };
+      var sums = { K: 0, S: 0, N: 0, other: 0 };
       creditItemsOf(key).forEach(function (it) {
         var amt = Number(it.amount) || 0;
         if (it.card === 'K') sums.K += amt;
         else if (it.card === 'S') sums.S += amt;
+        else if (it.card === 'N') sums.N += amt;
         else sums.other += amt;
       });
       return sums;
     }
 
-    function creditBillItem(id, name, amount, pKey) {
+    function creditBillItem(id, name, amount, pKey, cat) {
       return {
         id: id + '_' + pKey,
         type: 'expense',
         name: name,
         amount: amount,
         day: null,
-        category: '후불',
+        category: cat || name,
         card: '',
         isPrivate: false,
         auto: true,
@@ -1550,7 +1618,8 @@
       var out = [];
       if (sums.K > 0) out.push(creditBillItem('credit_bill_K', CARD_BILL_NAME.K, sums.K, pKey));
       if (sums.S > 0) out.push(creditBillItem('credit_bill_S', CARD_BILL_NAME.S, sums.S, pKey));
-      if (sums.other > 0) out.push(creditBillItem('credit_bill_etc', CARD_BILL_NAME.other, sums.other, pKey));
+      if (sums.N > 0) out.push(creditBillItem('credit_bill_N', CARD_BILL_NAME.N, sums.N, pKey));
+      if (sums.other > 0) out.push(creditBillItem('credit_bill_etc', CARD_BILL_NAME.other, sums.other, pKey, '후불'));
       return out;
     }
 
@@ -1754,32 +1823,13 @@
     var revealedIds = {};
 
     function cardHTML(group, list) {
+      if (group === 'credit') return creditCardHTML(list);
       var meta = GROUPS[group];
-      var isCredit = group === 'credit';
-      var total = isCredit
-        ? list.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0)
-        : sumOf(list);
+      var total = sumOf(list);
       var sumClass = meta.type === 'income' ? 'in' : 'out';
-      if (isCredit) sumClass = 'deferred';
       if (total === 0) sumClass = 'zero';
 
       var hint = '';
-      if (isCredit) {
-        var cs = { K: 0, S: 0, other: 0 };
-        list.forEach(function (it) {
-          var amt = Number(it.amount) || 0;
-          if (it.card === 'K') cs.K += amt;
-          else if (it.card === 'S') cs.S += amt;
-          else cs.other += amt;
-        });
-        var parts = [];
-        if (cs.K) parts.push(CARD_NAME.K + ' ' + won(cs.K));
-        if (cs.S) parts.push(CARD_NAME.S + ' ' + won(cs.S));
-        if (cs.other) parts.push('기타 ' + won(cs.other));
-        hint = '<div class="credit-hint">' +
-          (list.length ? parts.join(' · ') + ' · ' : '') +
-          '이번 달에는 빼고 다음 달에 후불로 들어가요</div>';
-      }
 
       var body;
       var limit = (group === 'fixed') ? 8 : 4;
@@ -1807,6 +1857,69 @@
       '</section>';
     }
 
+    /* --- 신용카드 카드 ---
+       본문을 K · S · N 세 칸으로 나누고, 처음에는 칸별 합계만 보여 준다.
+       제목이나 K/S/N 합계를 누르면 그 아래에 항목 내역이 펼쳐진다. */
+    var creditOpen = false;
+    var chevSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
+
+    function creditCardHTML(list) {
+      var key = currentKey();
+      var byCard = { K: [], S: [], N: [], other: [] };
+      list.forEach(function (it) {
+        var c = (it.card === 'K' || it.card === 'S' || it.card === 'N') ? it.card : 'other';
+        byCard[c].push(it);
+      });
+
+      function colHTML(c) {
+        var items = applyOrder(byCard[c], 'credit' + c, key);
+        var sum = items.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
+        var limit = 4;
+        var isExp = !!expandedGroups['credit' + c];
+        var shown = (!isExp && items.length > limit) ? items.slice(0, limit) : items;
+        var body = items.length
+          ? shown.map(function (it) { return itemHTML(it, 'credit', { noCat: true, noCheck: true }); }).join('') +
+            (items.length > limit
+              ? '<button class="more-btn" type="button" data-more="credit' + c + '">' +
+                (isExp ? '접기' : '+ ' + (items.length - limit) + '개') + '</button>'
+              : '')
+          : '<div class="credit-empty">아직 없어요</div>';
+        return '<div class="credit-col" data-card="' + c + '">' +
+            '<button class="credit-col-head" type="button" data-credit-toggle="1" aria-expanded="' + (creditOpen ? 'true' : 'false') + '" aria-label="신용카드' + c + ' 내역 ' + (creditOpen ? '접기' : '펼치기') + '">' +
+              '<span class="credit-col-name">' + c + '</span>' +
+              '<span class="credit-col-sum' + (sum ? '' : ' zero') + '">' + (sum ? signedWon(sum, 'expense') : '0원') + '</span>' +
+            '</button>' +
+            '<div class="credit-col-body">' +
+              '<div class="item-list" data-list="credit' + c + '">' + body + '</div>' +
+              '<button class="credit-add" type="button" data-add-card="' + c + '" aria-label="신용카드' + c + ' 추가">' + icon('plus') + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      var other = applyOrder(byCard.other, 'credit', key);
+      var otherHTML = other.length
+        ? '<div class="credit-legacy">' +
+            '<div class="credit-legacy-head">카드 미지정</div>' +
+            '<div class="item-list" data-list="credit">' +
+              other.map(function (it) { return itemHTML(it, 'credit', { noCheck: true }); }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+      return '<section class="card card-inv ' + (creditOpen ? 'is-open' : 'is-collapsed') + '" data-group="credit">' +
+        '<div class="card-head">' +
+          '<button class="card-title credit-title" type="button" data-credit-toggle="1" aria-expanded="' + (creditOpen ? 'true' : 'false') + '" aria-label="신용카드 내역 ' + (creditOpen ? '접기' : '펼치기') + '">' +
+            icon(GROUP_ICON.credit) + '<span>' + GROUPS.credit.title + '</span>' +
+            '<span class="credit-chev">' + chevSvg + '</span>' +
+          '</button>' +
+          '<button class="add-mini" type="button" data-add="credit" aria-label="신용카드 추가">' + icon('plus') + '</button>' +
+        '</div>' +
+        '<div class="credit-cols">' + colHTML('K') + colHTML('S') + colHTML('N') + '</div>' +
+        (creditOpen ? '<div class="credit-hint">이번 달엔 빼고 다음 달에 후불K · 후불S · 후불N으로 들어가요</div>' : '') +
+        otherHTML +
+      '</section>';
+    }
+
     function itemMeta(it) {
       var parts = [];
       if (it.day) parts.push(it.day + '일');
@@ -1818,20 +1931,21 @@
     var privEditSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
     var trashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 
-    function itemHTML(it, group) {
+    function itemHTML(it, group, opts) {
+      opts = opts || {};
       var paid = !!(state.paid[currentKey()] || {})[it.id];
       var isPriv = !!it.isPrivate;
       var locked = !!(isPriv && !revealedIds[it.id]);
       var isAuto = !!(it.carryDebt || it.auto);
       var catText = (group === 'credit') ? (CARD_NAME[it.card] || '신용카드') : it.category;
-      var catBadge = (!locked && catText && (it.type === 'expense' || (group === 'windfall' && it.category !== '수입'))) ? '<span class="i-cat">' + esc(catText) + '</span>' : '';
+      var catBadge = (!opts.noCat && !locked && catText && catText !== it.name && (it.type === 'expense' || (group === 'windfall' && it.category !== '수입'))) ? '<span class="i-cat">' + esc(catText) + '</span>' : '';
       var nameHtml = locked ? '<span class="lock-name">' + icon('lock', 12) + '비공개</span>' : (esc(it.name) + catBadge);
       var metaHtml = it.carryDebt ? '설정에서 조절' : it.auto ? '' : (locked ? '눌러서 확인' : esc(itemMeta(it)));
       var privEditBtn = (isPriv && !locked) ? '<button class="priv-edit" type="button" data-priv-edit="1" aria-label="수정">' + privEditSvg + '</button>' : '';
       var deferred = isDeferredItem(it);
       var amtHtml = '<div class="i-amt ' + (deferred ? 'deferred' : it.type) + '">' + (deferred ? '→ ' : '') + signedWon(it.amount, it.type) + '</div>';
       var inner = '<div class="i-top">' +
-            '<button class="chk' + (paid ? ' on' : '') + '" type="button" data-check="' + esc(it.id) + '" aria-label="' + (paid ? '완료 취소' : '완료 표시') + '" aria-pressed="' + (paid ? 'true' : 'false') + '">' + icon('check') + '</button>' +
+            (opts.noCheck ? '' : '<button class="chk' + (paid ? ' on' : '') + '" type="button" data-check="' + esc(it.id) + '" aria-label="' + (paid ? '완료 취소' : '완료 표시') + '" aria-pressed="' + (paid ? 'true' : 'false') + '">' + icon('check') + '</button>') +
             '<span class="i-name">' + nameHtml + '</span>' +
             privEditBtn +
             (isAuto ? '' : '<span class="i-grip" data-handle="' + esc(it.id) + '" role="button" aria-label="순서 바꾸기" tabindex="-1">' + icon('grip') + '</span>') +
@@ -2130,7 +2244,8 @@
         $('repeatField').style.display = ed.group === 'credit' ? 'none' : '';
         $('scopeField').style.display = 'none';
         ed.initialCategory = '';
-        ed.card = 'K';
+        ed.card = opts.card || 'K';
+        if (ed.group === 'credit' && opts.card) $('edTitle').textContent = CARD_NAME[opts.card] + ' 추가';
         updateRepeatHint();
       } else {
         var it = entry.base;
@@ -2253,7 +2368,7 @@
       field.style.display = on ? '' : 'none';
       if (!on) return;
       var v = value != null ? value : (ed.card || '');
-      if (v !== 'K' && v !== 'S') v = '';
+      if (v !== 'K' && v !== 'S' && v !== 'N') v = '';
       ed.card = v;
       Array.prototype.forEach.call($('cardSeg').querySelectorAll('button[data-card-pick]'), function (b) {
         b.classList.toggle('active', b.dataset.cardPick === v);
@@ -2351,6 +2466,7 @@
           isPrivate: $('fPrivate').checked
         };
         if (ed.type === 'expense' && group === 'credit') item.card = ed.card || '';
+        if (group === 'credit') creditOpen = true;
 
         if (ed.type === 'expense' && recurring && $('fInstall').checked) {
           var noRaw = $('fInstNo').value.replace(/[^\d]/g, '');
@@ -2653,7 +2769,7 @@
       var ids = Array.prototype.slice.call(d.container.querySelectorAll('.item')).map(function (el) {
         return el.dataset.id;
       });
-      saveOrder(d.group, ids);
+      saveOrder(d.container.dataset.list || d.group, ids);
     }
 
     function saveOrder(group, ids) {
@@ -2700,8 +2816,9 @@
         closeAllSwipes(wrap);
         clearHold();
         var pid = e.pointerId, sx = e.clientX, sy = e.clientY;
-        var baseDx = (wrap && wrap.classList.contains('swiped')) ? -50 : 0;
-        sw = { item: item, wrap: wrap, pid: pid, sx: sx, sy: sy, baseDx: baseDx, dx: baseDx, active: false };
+        var swMax = (wrap && wrap.closest('.credit-col')) ? 38 : 50;
+        var baseDx = (wrap && wrap.classList.contains('swiped')) ? -swMax : 0;
+        sw = { item: item, wrap: wrap, pid: pid, sx: sx, sy: sy, baseDx: baseDx, dx: baseDx, max: swMax, active: false };
         hold = {
           pointerId: pid,
           x: sx,
@@ -2730,7 +2847,7 @@
           }
           if (sw.active) {
             if (e.cancelable) e.preventDefault();
-            var nx = Math.max(-56, Math.min(0, sw.baseDx + mdx));
+            var nx = Math.max(-(sw.max + 6), Math.min(0, sw.baseDx + mdx));
             sw.dx = nx;
             sw.item.style.transform = 'translate3d(' + nx.toFixed(1) + 'px,0,0)';
           }
@@ -2748,7 +2865,7 @@
           if (s.wrap) s.wrap.classList.remove('swiping');
           s.item.style.transform = '';
           if (s.active) {
-            if (s.wrap) s.wrap.classList.toggle('swiped', s.dx < -24);
+            if (s.wrap) s.wrap.classList.toggle('swiped', s.dx < -(s.max || 50) * 0.48);
             suppressClickUntil = Date.now() + 260;
           } else if (s.baseDx < 0 && s.wrap) {
             s.wrap.classList.remove('swiped');
@@ -3506,6 +3623,17 @@
         var add = e.target.closest('[data-add]');
         if (add) {
           openEditor({ mode: 'add', group: add.dataset.add });
+          return;
+        }
+        var addCard = e.target.closest('[data-add-card]');
+        if (addCard) {
+          openEditor({ mode: 'add', group: 'credit', card: addCard.dataset.addCard });
+          return;
+        }
+        var tgl = e.target.closest('[data-credit-toggle]');
+        if (tgl) {
+          creditOpen = !creditOpen;
+          render();
           return;
         }
         var del = e.target.closest('[data-del]');
