@@ -97,19 +97,19 @@
       --mark-in: #2F6FEB;
       --mark-out: #D8424C;
       --shadow: none;
-      /* 지출 카드 반전색 (화이트 테마는 검정 대신 살짝 어두운 회색) */
-      --inv-card: #3A3A3E;
-      --inv-card-2: #4B4B51;
+      /* 지출 카드 반전색 (화이트 테마는 검정 대신 밝은 회색) */
+      --inv-card: #7E7E7C;
+      --inv-card-2: #8D8D8B;
       --inv-text: #FFFFFF;
-      --inv-muted: #D0D0D6;
-      --inv-line: #4E4E55;
-      --inv-line-strong: #56565D;
+      --inv-muted: #F0F0EE;
+      --inv-line: #949492;
+      --inv-line-strong: #A6A6A4;
       --inv-accent: #FFFFFF;
-      --inv-accent-soft: #5F5F68;
-      --inv-accent-ink: #F7F7FA;
-      --inv-on-accent: #26262B;
-      --inv-amt-in: #A9C6EE;
-      --inv-amt-out: #FFB0B4;
+      --inv-accent-soft: #8D8D8B;
+      --inv-accent-ink: #FFFFFF;
+      --inv-on-accent: #555553;
+      --inv-amt-in: #CBE0FA;
+      --inv-amt-out: #FFD6D8;
     }
     body[data-theme="dark"] {
       --bg: #0B0B0D;
@@ -379,7 +379,7 @@
     }
     .credit-col-sum {
       font-size: 13px; font-weight: 800; letter-spacing: -.3px;
-      font-variant-numeric: tabular-nums; color: var(--inv-text);
+      font-variant-numeric: tabular-nums; color: var(--amt-out);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .credit-col-sum.zero { color: var(--muted); }
