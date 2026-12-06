@@ -62,6 +62,10 @@
       --inv-on-accent: #3B2A31;
       --inv-amt-in: #A6C4E8;
       --inv-amt-out: #F2A9B4;
+      /* 신용카드 '내역보기 (n개)' 채움 버튼 */
+      --inv-fill: #F7CFDA;
+      --inv-fill-text: #3B2A31;
+      --inv-fill-line: #F7CFDA;
     }
     body[data-theme="mono"] {
       --bg: #F3F3F3;
@@ -110,6 +114,10 @@
       --inv-on-accent: #FFFFFF;
       --inv-amt-in: #1F4C78;
       --inv-amt-out: #D87A7E;
+      /* 신용카드 '내역보기 (n개)' 채움 버튼 */
+      --inv-fill: #FFFFFF;
+      --inv-fill-text: #0B0B0B;
+      --inv-fill-line: #FFFFFF;
     }
     body[data-theme="dark"] {
       --bg: #0B0B0D;
@@ -158,6 +166,10 @@
       --inv-on-accent: #FFFFFF;
       --inv-amt-in: #3B6998;
       --inv-amt-out: #C2454C;
+      /* 신용카드 '내역보기 (n개)' 채움 버튼 */
+      --inv-fill: #FFFFFF;
+      --inv-fill-text: #0B0B0D;
+      --inv-fill-line: #C9C9D0;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -384,6 +396,18 @@
     }
     .credit-col-sum.zero { color: var(--muted); }
     .credit-empty { font-size: 13px; color: var(--muted); padding: 3px 1px; line-height: 1.35; }
+    /* '내역보기 (n개)'·'접기' : 채움 버튼. 아래 점선 '+' 추가 버튼과 역할이 바로 구분되게 한다. */
+    .credit-more {
+      width: 100%; min-height: 30px; padding: 4px 3px;
+      display: grid; place-items: center;
+      border: 1px solid var(--inv-fill-line); border-radius: 10px;
+      background: var(--inv-fill); color: var(--inv-fill-text);
+      font-family: inherit; font-size: 12.5px; font-weight: 800;
+      letter-spacing: -.3px; line-height: 1.15;
+      white-space: nowrap; cursor: pointer;
+    }
+    .credit-more:active { opacity: .8; }
+    @media (max-width: 344px) { .credit-more { font-size: 11.5px; letter-spacing: -.4px; } }
     .credit-add {
       margin-top: auto;
       width: 100%; min-height: 30px; padding: 4px 0;
@@ -1884,16 +1908,19 @@
       function colHTML(c) {
         var items = applyOrder(byCard[c], 'credit' + c, key, true);
         var sum = items.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
-        var limit = 4;
         var isExp = !!expandedGroups['credit' + c];
-        var shown = (!isExp && items.length > limit) ? items.slice(0, limit) : items;
-        var body = items.length
-          ? shown.map(function (it) { return itemHTML(it, 'credit', { noCat: true, noCheck: true, noGrip: !!it.day }); }).join('') +
-            (items.length > limit
-              ? '<button class="more-btn" type="button" data-more="credit' + c + '">' +
-                (isExp ? '접기' : '+ ' + (items.length - limit) + '개') + '</button>'
-              : '')
-          : '<div class="credit-empty">아직 없어요</div>';
+        var body;
+        if (items.length) {
+          /* 기본은 접힌 상태: 내역 대신 '내역보기 (n개)' 버튼만 보여 준다. */
+          body = '<button class="credit-more" type="button" data-more="credit' + c + '" aria-expanded="' + (isExp ? 'true' : 'false') + '" aria-label="신용카드' + c + ' 내역 ' + (isExp ? '접기' : items.length + '개 보기') + '">' +
+              (isExp ? '접기' : '내역보기 (' + items.length + '개)') +
+            '</button>' +
+            (isExp
+              ? items.map(function (it) { return itemHTML(it, 'credit', { noCat: true, noCheck: true, noGrip: !!it.day }); }).join('')
+              : '');
+        } else {
+          body = '<div class="credit-empty">아직 없어요</div>';
+        }
         return '<div class="credit-col" data-card="' + c + '">' +
             '<button class="credit-col-head" type="button" data-credit-toggle="1" aria-expanded="' + (creditOpen ? 'true' : 'false') + '" aria-label="신용카드' + c + ' 내역 ' + (creditOpen ? '접기' : '펼치기') + '">' +
               '<span class="credit-col-name">' + c + '</span>' +
