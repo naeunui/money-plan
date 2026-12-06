@@ -1171,7 +1171,7 @@
     var STORAGE_KEY = 'money_plan_v1';
 
     var CATS_FIXED = ['주거·관리', '통신', '구독', '교통', '할부', '이자', '원금', '저축·적금', '기타'];
-    var CATS_MONTHLY = ['경조사비', '후불', '후불K', '후불S', '후불N', '쇼핑', '식비·모임', '의료·미용', '기타'];
+    var CATS_MONTHLY = ['경조사비', '후불', '쇼핑', '식비', '데이트', '의료·미용', '기타'];
     var CATS_CREDIT = ['신용카드'];
     var CARD_NAME = { K: '신용카드K', S: '신용카드S', N: '신용카드N' };
     var CARD_BILL_NAME = { K: '후불K', S: '후불S', N: '후불N', other: '전달 신용카드' };
@@ -1341,6 +1341,8 @@
       }
       if (cat === '통신·구독') return '구독';
       if (cat === '교통·생활') return '교통';
+      if (cat === '식비·모임') return '식비';
+      if (cat === '후불K' || cat === '후불S' || cat === '후불N') return '후불';
       if (CATS_CREDIT.indexOf(cat) >= 0) return cat;
       if (CATS_FIXED.indexOf(cat) >= 0 || CATS_MONTHLY.indexOf(cat) >= 0) return cat;
       return '기타';
