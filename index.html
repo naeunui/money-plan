@@ -703,6 +703,12 @@
       font-size: 14px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums;
       white-space: nowrap; flex: none; margin-left: auto;
     }
+    /* 합계와 `+` 사이를 한 칸(4 → 12px) 띄운다. 합계가 한 줄에 같이 있는 폭에서만 적용해,
+       좁은 화면에서 합계가 다음 줄로 내려갈 때 오른쪽 끝 정렬이 어긋나지 않게 한다 */
+    @media (min-width: 420px) {
+      .plan-sec[data-sec="month"] .plan-sum,
+      .plan-sec[data-sec="wish"] .plan-sum { margin-right: 8px; }
+    }
     /* 아주 좁아 한 줄에 다 안 들어가면 합계만 다음 줄 오른쪽(`+` 아래)으로 내린다 */
     @media (max-width: 419px) {
       .plan-sec .plan-sum { order: 3; flex: 1 1 100%; text-align: right; margin-top: 2px; margin-left: 0; }
@@ -849,13 +855,14 @@
     /* 메모는 쓰는 칸이라 시트 바깥 여백과 칸 안쪽 여백을 최소로 줄여 가로를 꽉 쓰고,
        글씨는 다른 시트보다 한 단계 크게 잡는다 */
     .sheet.sheet-memo {
-      padding-left: max(4px, env(safe-area-inset-left));
-      padding-right: max(4px, env(safe-area-inset-right));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
       padding-bottom: calc(14px + env(safe-area-inset-bottom));
       max-width: 720px; max-height: 95vh;
     }
     .sheet.sheet-memo .sheet-head { margin-bottom: 10px; }
-    .sheet.sheet-memo .sheet-head h3 { font-size: 21px; }
+    /* 제목은 카드 경계보다 살짝 안쪽으로 들여 쓴다 */
+    .sheet.sheet-memo .sheet-head h3 { font-size: 21px; padding-left: 5px; }
     .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .wm-col {
       display: flex; flex-direction: column; min-width: 0;
@@ -879,8 +886,8 @@
     .wm-area::placeholder { color: var(--muted); opacity: .85; font-size: 16px; }
     .wm-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     @media (max-width: 359px) {
-      .sheet.sheet-memo { padding-left: max(3px, env(safe-area-inset-left)); padding-right: max(3px, env(safe-area-inset-right)); }
-      .sheet.sheet-memo .sheet-head h3 { font-size: 19.5px; }
+      .sheet.sheet-memo { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+      .sheet.sheet-memo .sheet-head h3 { font-size: 19.5px; padding-left: 4px; }
       .wm-grid { gap: 3px; }
       .wm-col { padding: 6px 2px 5px; }
       .wm-head { font-size: 15px; }
