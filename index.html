@@ -69,6 +69,16 @@
       /* 신용카드 K·S '데이트' 항목 배경 (순수 무채색 그레이) */
       --inv-date-bg: #4A4A4A;
       --inv-date-line: #5E5E5E;
+      /* '더보기 · 접기' 버튼: 놓인 카드 배경보다 한 톤 어두운 회색 */
+      --more-bg: #F4F4F4;
+      --more-line: #E3E3E3;
+      --more-bg-2: #EDEDED;
+      --more-line-2: #DBDBDB;
+      /* 반전(지출) 카드 위에서 한 톤 어두운 톤 */
+      --inv-more-bg: #322429;
+      --inv-more-line: #4A363D;
+      --inv-more-bg-2: #413037;
+      --inv-more-line-2: #563F49;
     }
     body[data-theme="mono"] {
       --bg: #F3F3F3;
@@ -124,6 +134,16 @@
       /* 신용카드 K·S '데이트' 항목 배경 (일반 항목 #D4D4D4보다 한 톤 어두운 무채색) */
       --inv-date-bg: #BEBEBE;
       --inv-date-line: #A8A8A8;
+      /* '더보기 · 접기' 버튼: 놓인 카드 배경보다 한 톤 어두운 회색 */
+      --more-bg: #F2F2F2;
+      --more-line: #DEDEDE;
+      --more-bg-2: #ECECEC;
+      --more-line-2: #D9D9D9;
+      /* 반전(지출) 카드 위 #D4D4D4보다 한 톤 어두운 무채색 */
+      --inv-more-bg: #C4C4C4;
+      --inv-more-line: #AEAEAE;
+      --inv-more-bg-2: #D2D2D2;
+      --inv-more-line-2: #BBBBBB;
     }
     body[data-theme="dark"] {
       --bg: #0B0B0D;
@@ -179,6 +199,16 @@
       /* 신용카드 K·S '데이트' 항목 배경 (일반 항목 #F7F7F8보다 한 톤 어두운 무채색) */
       --inv-date-bg: #E4E4E4;
       --inv-date-line: #D6D6D6;
+      /* '더보기 · 접기' 버튼: 놓인 카드 배경보다 한 톤 어두운 회색 */
+      --more-bg: #0D0D11;
+      --more-line: #34343F;
+      --more-bg-2: #14141A;
+      --more-line-2: #36363F;
+      /* 반전(지출) 카드 위 #F7F7F8보다 한 톤 어두운 회색 */
+      --inv-more-bg: #E7E7EB;
+      --inv-more-line: #D2D2D9;
+      --inv-more-bg-2: #DDDDE3;
+      --inv-more-line-2: #CACAD3;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -339,12 +369,10 @@
     .card-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .card-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .add-mini {
-      width: 64px; height: 32px; border-radius: 999px; flex: none;
+      width: 32px; height: 32px; border-radius: 10px; flex: none;
       border: 1px solid var(--line-strong); background: var(--card-2); color: var(--text);
       display: grid; place-items: center; cursor: pointer; padding: 0;
     }
-    /* 2x2 카드는 카드 폭이 좁아 제목을 지키려면 + 버튼을 넓힐 자리가 없다 */
-    .set .card .add-mini { width: 32px; border-radius: 10px; }
     .add-mini svg { width: 17px; height: 17px; }
     .card-sum {
       font-size: 20px; font-weight: 800; letter-spacing: -.6px; margin-bottom: 9px;
@@ -375,6 +403,10 @@
       --amt-out: var(--inv-amt-out);
       --warn: var(--inv-amt-out);
       --warn-soft: var(--inv-accent-soft);
+      --more-bg: var(--inv-more-bg);
+      --more-line: var(--inv-more-line);
+      --more-bg-2: var(--inv-more-bg-2);
+      --more-line-2: var(--inv-more-line-2);
     }
 
     /* ---------- 신용카드 카드(2×2 아래 전체 폭) ---------- */
@@ -432,13 +464,13 @@
     .credit-more {
       width: 100%; min-height: 30px; padding: 4px 3px;
       display: grid; place-items: center;
-      border: 1px solid var(--inv-fill-line); border-radius: 10px;
-      background: var(--inv-fill); color: var(--inv-fill-text);
+      border: 1px solid var(--more-line-2); border-radius: 10px;
+      background: var(--more-bg-2); color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 800;
       letter-spacing: -.3px; line-height: 1.15;
       white-space: nowrap; cursor: pointer;
     }
-    .credit-more:active { opacity: .8; }
+    .credit-more:active { filter: brightness(.96); }
     @media (max-width: 344px) { .credit-more { font-size: 11.5px; letter-spacing: -.4px; } }
     .credit-add {
       margin-top: auto;
@@ -463,7 +495,10 @@
     .credit-col .i-sub { margin-top: 4px; gap: 3px; flex-wrap: wrap; row-gap: 1px; }
     .credit-col .i-amt { font-size: 14.5px; letter-spacing: -.5px; }
     .credit-col .i-meta { font-size: 11.5px; flex: 0 0 auto; margin-left: auto; }
-    .credit-col .more-btn { margin-top: 0; padding: 8px 2px; font-size: 14px; border-radius: 9px; }
+    .credit-col .more-btn {
+      margin-top: 0; padding: 8px 2px; font-size: 14px; border-radius: 9px;
+      background: var(--more-bg-2); border-color: var(--more-line-2);
+    }
     .credit-col .swipe-wrap { border-radius: 10px; --sw: 38px; }
     .credit-col .swipe-del svg { width: 14px; height: 14px; }
     .credit-legacy { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -579,11 +614,11 @@
     .empty button svg { width: 13px; height: 13px; }
     .more-btn {
       width: 100%; margin-top: 8px; padding: 10px 10px;
-      border: 1px dashed var(--line-strong); border-radius: 12px;
-      background: transparent; color: var(--muted);
+      border: 1px solid var(--more-line); border-radius: 12px;
+      background: var(--more-bg); color: var(--text);
       font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .more-btn:active { background: var(--card-2); }
+    .more-btn:active { background: var(--more-bg-2); }
     .lock-name { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
     .lock-name svg { width: 13px; height: 13px; flex: none; }
 
