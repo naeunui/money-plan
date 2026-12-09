@@ -369,10 +369,12 @@
     .card-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .card-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .add-mini {
-      width: 32px; height: 32px; border-radius: 10px; flex: none;
+      width: 64px; height: 32px; border-radius: 999px; flex: none;
       border: 1px solid var(--line-strong); background: var(--card-2); color: var(--text);
       display: grid; place-items: center; cursor: pointer; padding: 0;
     }
+    /* 2×2 카드는 카드 폭이 좁아, 화면 폭에 맞춰 + 버튼을 줄여 제목이 잘리지 않게 한다 */
+    .set .card .add-mini { width: clamp(32px, calc(50vw - 154px), 60px); }
     .add-mini svg { width: 17px; height: 17px; }
     .card-sum {
       font-size: 20px; font-weight: 800; letter-spacing: -.6px; margin-bottom: 9px;
@@ -686,17 +688,25 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
       padding: 12px 12px 11px; margin-top: 10px; box-shadow: var(--shadow);
     }
-    .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    /* 제목+월별·메모 칩과 합계 줄이 좁은 화면에서도 겹치지 않게 간격을 조금 당긴다 */
+    .plan-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* 제목+월별·메모 칩과 합계가 한 줄에서 겹치지 않게 간격을 조금 당긴다 */
     .plan-sec[data-sec="month"] .plan-head,
-    .plan-sec[data-sec="wish"] .plan-head { gap: 6px; }
-    .plan-sec[data-sec="month"] .plan-right,
-    .plan-sec[data-sec="wish"] .plan-right { gap: 6px; }
+    .plan-sec[data-sec="wish"] .plan-head { gap: 4px; }
+    .plan-sec .plan-right { margin-left: auto; }
     .plan-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .plan-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .plan-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
     .plan-right { display: flex; align-items: center; gap: 7px; flex: none; }
-    .plan-sum { font-size: 14px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* 합계는 월별·메모 칩 바로 오른쪽에 붙고, 자리가 모자라면 살짝 줄어든다 */
+    .plan-sum {
+      font-size: 14px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums;
+      white-space: nowrap; flex: 0 1 auto; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    /* 아주 좁은 화면에서는 합계만 다음 줄로 내린다 */
+    @media (max-width: 399px) {
+      .plan-sec .plan-sum { order: 3; flex: 1 1 100%; text-align: right; margin-top: 2px; overflow: visible; }
+    }
     .plan-hint { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .plan-list {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
@@ -2317,8 +2327,8 @@
                 icon(meta.icon) + '<span>' + meta.title + '</span>' +
                 '<span class="plan-more">메모' + icon('chevR') + '</span>' +
               '</button>') +
+          '<span class="plan-sum">' + (list.length ? '합계 ' + won(total) : '0원') + '</span>' +
           '<div class="plan-right">' +
-            '<span class="plan-sum">' + (list.length ? '합계 ' + won(total) : '0원') + '</span>' +
             '<button class="add-mini" type="button" data-plan-add="' + section + '" aria-label="' + meta.title + ' 추가">' + icon('plus') + '</button>' +
           '</div>' +
         '</div>' +
