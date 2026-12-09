@@ -339,10 +339,12 @@
     .card-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .card-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .add-mini {
-      width: 32px; height: 32px; border-radius: 10px; flex: none;
+      width: 64px; height: 32px; border-radius: 999px; flex: none;
       border: 1px solid var(--line-strong); background: var(--card-2); color: var(--text);
       display: grid; place-items: center; cursor: pointer; padding: 0;
     }
+    /* 2x2 카드는 카드 폭이 좁아 제목을 지키려면 + 버튼을 넓힐 자리가 없다 */
+    .set .card .add-mini { width: 32px; border-radius: 10px; }
     .add-mini svg { width: 17px; height: 17px; }
     .card-sum {
       font-size: 20px; font-weight: 800; letter-spacing: -.6px; margin-bottom: 9px;
@@ -798,40 +800,46 @@
     }
 
     /* ---------- 위시리스트 메모 시트 (Urgent · Not Urgent) ---------- */
-    /* 메모는 쓰는 칸이라 시트 바깥 여백과 칸 안쪽 여백을 줄여 폭·높이를 넓게 쓴다 */
+    /* 메모는 쓰는 칸이라 시트 바깥 여백과 칸 안쪽 여백을 최소로 줄여 가로를 꽉 쓰고,
+       글씨는 다른 시트보다 한 단계 크게 잡는다 */
     .sheet.sheet-memo {
-      padding-left: 8px; padding-right: 8px;
+      padding-left: max(4px, env(safe-area-inset-left));
+      padding-right: max(4px, env(safe-area-inset-right));
       padding-bottom: calc(14px + env(safe-area-inset-bottom));
-      max-height: 95vh;
+      max-width: 720px; max-height: 95vh;
     }
-    .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sheet.sheet-memo .sheet-head { margin-bottom: 10px; }
+    .sheet.sheet-memo .sheet-head h3 { font-size: 21px; }
+    .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .wm-col {
       display: flex; flex-direction: column; min-width: 0;
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 16px;
-      padding: 8px 5px 8px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
+      padding: 7px 3px 6px;
     }
     .wm-head {
-      display: flex; align-items: center; gap: 5px; margin: 0 0 7px; padding: 0 1px;
-      font-size: 14.5px; font-weight: 800; letter-spacing: -.3px;
+      display: flex; align-items: center; gap: 5px; margin: 0 0 6px; padding: 0 1px;
+      font-size: 16px; font-weight: 800; letter-spacing: -.3px;
     }
     .wm-head .wm-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex: none; }
     .wm-col.not .wm-dot { background: var(--line-strong); }
     .wm-area {
       width: 100%; min-height: 50vh; flex: 1; resize: none;
-      border: 1px solid var(--line); border-radius: 12px;
+      border: 1px solid var(--line); border-radius: 11px;
       background: var(--card); color: var(--text);
-      padding: 9px 7px 11px; font-family: inherit;
-      font-size: 14px; line-height: 1.55; letter-spacing: -.2px;
+      padding: 8px 5px 10px; font-family: inherit;
+      font-size: 16px; line-height: 1.6; letter-spacing: -.2px;
       -webkit-appearance: none; appearance: none;
     }
-    .wm-area::placeholder { color: var(--muted); opacity: .85; }
+    .wm-area::placeholder { color: var(--muted); opacity: .85; font-size: 16px; }
     .wm-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     @media (max-width: 359px) {
-      .sheet.sheet-memo { padding-left: 6px; padding-right: 6px; }
-      .wm-grid { gap: 5px; }
-      .wm-col { padding: 7px 5px 7px; }
-      .wm-head { font-size: 13.5px; }
-      .wm-area { font-size: 13.5px; padding: 8px 7px 10px; min-height: 47vh; }
+      .sheet.sheet-memo { padding-left: max(3px, env(safe-area-inset-left)); padding-right: max(3px, env(safe-area-inset-right)); }
+      .sheet.sheet-memo .sheet-head h3 { font-size: 19.5px; }
+      .wm-grid { gap: 3px; }
+      .wm-col { padding: 6px 2px 5px; }
+      .wm-head { font-size: 15px; }
+      .wm-area { font-size: 15px; padding: 7px 5px 9px; min-height: 47vh; }
+      .wm-area::placeholder { font-size: 15px; }
     }
 
     /* ---------- 연도·월 선택 ---------- */
