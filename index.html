@@ -3858,6 +3858,74 @@
     }
 
     /* =========================================================
+       7-E. 좌우로 크게 밀어서 달 넘기기
+       ========================================================= */
+    function bindMonthSwipe() {
+      var MIN_DX = 90;        // 이만큼(px)은 밀어야 달이 넘어가요
+      var MIN_W_RATIO = 0.25; // 화면 폭의 25% 이상이면 더 작아도 OK
+      var RATIO = 1.8;        // 가로 이동이 세로보다 이만큼 우세해야
+      var MAX_DY = 65;        // 세로로 이만큼 넘게 움직였으면 스크롤로 봐요
+      var start = null;
+
+      // 항목 스와이프·드래그·입력칸 위에서 시작한 터치는 월 이동에서 제외
+      function insideProtected(t) {
+        if (!t || !t.closest) return true;
+        if (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
+        if (t.closest('.swipe-wrap, .item, .pitem, .swipe-del, [data-handle], [data-pgrip], [data-del], [data-pdel], [data-check], [data-pcheck]')) return true;
+        return false;
+      }
+
+      function anySheetOpen() {
+        return !!document.querySelector('.backdrop.open');
+      }
+
+      function neededDx() {
+        return Math.max(MIN_DX, Math.round((window.innerWidth || 375) * MIN_W_RATIO));
+      }
+
+      function touchById(list, id) {
+        if (!list) return null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].identifier === id) return list[i];
+        }
+        return null;
+      }
+
+      function onStart(e) {
+        start = null;
+        if (e.touches && e.touches.length !== 1) return;
+        if (anySheetOpen()) return;
+        if (insideProtected(e.target)) return;
+        var t = e.touches ? e.touches[0] : e;
+        if (!t) return;
+        start = { id: t.identifier, x: t.clientX, y: t.clientY };
+      }
+
+      function onEnd(e) {
+        var s = start;
+        start = null;
+        if (!s) return;
+        if (anySheetOpen()) return;
+        if (drag || pdrag) return;
+        var t = e.changedTouches ? touchById(e.changedTouches, s.id) : e;
+        if (!t) return;
+        var dx = t.clientX - s.x;
+        var dy = t.clientY - s.y;
+        if (Math.abs(dx) < neededDx()) return;
+        if (Math.abs(dy) >= MAX_DY) return;
+        if (!(Math.abs(dx) > Math.abs(dy) * RATIO)) return;
+        // 달이 넘어갈 때는 밑에 있던 버튼이 같이 눌리지 않게 클릭을 막아요
+        if (e.cancelable) e.preventDefault();
+        if (dx > 0) $('prevMonth').click();
+        else $('nextMonth').click();
+      }
+
+      document.addEventListener('touchstart', onStart, { passive: true });
+      document.addEventListener('touchend', onEnd);
+      document.addEventListener('touchcancel', function () { start = null; });
+    }
+
+    /* =========================================================
        7-D. 데이터 내보내기 · 불러오기
        ========================================================= */
     function exportData() {
@@ -4377,6 +4445,7 @@
 
       bindPointer();
       bindPlanPointer();
+      bindMonthSwipe();
     }
 
     /* =========================================================
