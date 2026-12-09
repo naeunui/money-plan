@@ -205,6 +205,27 @@
     }
     svg { display: block; }
 
+    /* ---------- 달 넘김 슬라이드 ---------- */
+    /* 월 제목·요약·카드가 한 덩어리로 손가락을 따라 움직여요. */
+    .month-frame { position: relative; }
+    .month-deck {
+      position: relative;
+      touch-action: pan-y;
+    }
+    .month-deck.slide-out,
+    .month-deck.slide-in {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .month-deck.slide-out { transition: transform 200ms cubic-bezier(.25, .55, .3, 1); }
+    .month-deck.slide-in { transition: transform 240ms cubic-bezier(.25, .55, .3, 1); }
+    .month-ghost {
+      position: absolute; top: 0; left: 0;
+      z-index: 3; margin: 0; pointer-events: none;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
     /* ---------- 상단 ---------- */
     .appbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1035,62 +1056,66 @@
       </button>
     </header>
 
-    <div class="monthbar">
-      <div class="month-nav">
-        <button class="icon-btn" id="prevMonth" aria-label="이전 달">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <div id="monthLabelWrap">
-          <button class="month-title" id="monthLabelBtn" type="button" aria-haspopup="dialog" aria-label="연도와 월 선택">
-            <span id="monthLabel">2026년 12월</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>
+    <div class="month-frame" id="monthFrame">
+      <div class="month-deck" id="monthDeck">
+        <div class="monthbar">
+          <div class="month-nav">
+            <button class="icon-btn" id="prevMonth" aria-label="이전 달">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div id="monthLabelWrap">
+              <button class="month-title" id="monthLabelBtn" type="button" aria-haspopup="dialog" aria-label="연도와 월 선택">
+                <span id="monthLabel">2026년 12월</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>
+              </button>
+            </div>
+            <button class="icon-btn" id="nextMonth" aria-label="다음 달">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <span class="pill" id="monthBadge">다음 달</span>
+        </div>
+
+        <section class="summary">
+          <img class="mering-cat" id="meringCat" src="mering-cat.png?v=crayon" alt="" aria-hidden="true">
+          <div class="sum-label">이 달 남는 돈</div>
+          <div class="sum-value" id="netBalance">0원</div>
+          <div class="sum-sub" id="dailyBudget">하루에 얼마나 쓸 수 있는지 계산해요</div>
+          <div class="sum-sub" id="carryLine" style="margin-top:-10px;margin-bottom:12px;font-weight:700;display:none"></div>
+          <div class="sum-grid">
+            <div>
+              <div class="sum-k">총 수입</div>
+              <div class="sum-v in" id="totalIncome">+0원</div>
+            </div>
+            <div>
+              <div class="sum-k">총 지출</div>
+              <div class="sum-v out" id="totalExpense">-0원</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="seg" id="viewSeg" role="tablist">
+          <button type="button" data-view="cards" class="active" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+            한눈에
+          </button>
+          <button type="button" data-view="flow" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6M4 12h10M4 18h6"/><path d="M17 9l3 3-3 3"/></svg>
+            요일별
           </button>
         </div>
-        <button class="icon-btn" id="nextMonth" aria-label="다음 달">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-      <span class="pill" id="monthBadge">다음 달</span>
-    </div>
 
-    <section class="summary">
-      <img class="mering-cat" id="meringCat" src="mering-cat.png?v=crayon" alt="" aria-hidden="true">
-      <div class="sum-label">이 달 남는 돈</div>
-      <div class="sum-value" id="netBalance">0원</div>
-      <div class="sum-sub" id="dailyBudget">하루에 얼마나 쓸 수 있는지 계산해요</div>
-      <div class="sum-sub" id="carryLine" style="margin-top:-10px;margin-bottom:12px;font-weight:700;display:none"></div>
-      <div class="sum-grid">
-        <div>
-          <div class="sum-k">총 수입</div>
-          <div class="sum-v in" id="totalIncome">+0원</div>
+        <div id="cardsView">
+          <div class="grid" id="cardGrid"></div>
+          <div id="creditWrap" class="credit-wrap"></div>
+          <div id="planWrap"></div>
+          <p class="foot-hint">항목을 탭하면 수정할 수 있어요<br>오른쪽 ⋮⋮를 끌어서 순서를 바꿔 보세요</p>
         </div>
-        <div>
-          <div class="sum-k">총 지출</div>
-          <div class="sum-v out" id="totalExpense">-0원</div>
+
+        <div id="flowView" hidden>
+          <div class="flow" id="flowRoot"></div>
         </div>
       </div>
-    </section>
-
-    <div class="seg" id="viewSeg" role="tablist">
-      <button type="button" data-view="cards" class="active" role="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
-        한눈에
-      </button>
-      <button type="button" data-view="flow" role="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6M4 12h10M4 18h6"/><path d="M17 9l3 3-3 3"/></svg>
-        요일별
-      </button>
-    </div>
-
-    <div id="cardsView">
-      <div class="grid" id="cardGrid"></div>
-      <div id="creditWrap" class="credit-wrap"></div>
-      <div id="planWrap"></div>
-      <p class="foot-hint">항목을 탭하면 수정할 수 있어요<br>오른쪽 ⋮⋮를 끌어서 순서를 바꿔 보세요</p>
-    </div>
-
-    <div id="flowView" hidden>
-      <div class="flow" id="flowRoot"></div>
     </div>
   </div>
 
@@ -3858,14 +3883,24 @@
     }
 
     /* =========================================================
-       7-E. 좌우로 크게 밀어서 달 넘기기
+       7-E. 좌우로 밀어서 달 넘기기 (손가락을 따라 미끄러지는 슬라이드)
        ========================================================= */
     function bindMonthSwipe() {
-      var MIN_DX = 90;        // 이만큼(px)은 밀어야 달이 넘어가요
-      var MIN_W_RATIO = 0.25; // 화면 폭의 25% 이상이면 더 작아도 OK
-      var RATIO = 1.8;        // 가로 이동이 세로보다 이만큼 우세해야
-      var MAX_DY = 65;        // 세로로 이만큼 넘게 움직였으면 스크롤로 봐요
-      var start = null;
+      var MIN_DX = 90;         // 이만큼(px)은 밀어야 달이 넘어가요
+      var MIN_W_RATIO = 0.25;  // 화면 폭의 25% 이상이면 더 작아도 OK
+      var DEAD_ZONE = 14;      // 이만큼 움직이기 전에는 가로/세로를 정하지 않아요
+      var RATIO = 1.4;         // 가로 이동이 세로보다 이만큼 우세해야 가로로 봐요
+      var BACK_MS = 200;       // 제자리로 돌아오는 시간
+      var IN_MS = 210;         // 새 화면이 들어오는 시간(남은 거리에 맞춰 늘고 줄어요)
+      var EASE = 'cubic-bezier(.25, .55, .3, 1)';
+
+      var deck = $('monthDeck');
+      var frame = $('monthFrame');
+      var start = null;        // 터치 시작점
+      var axis = null;         // null | 'x' | 'y'
+      var busy = false;        // 전환 애니메이션이 도는 중
+      var dragged = false;     // 이번 터치에서 화면을 실제로 끌었는지
+      var curX = 0;            // 지금 화면이 옮겨진 거리(px)
 
       // 항목 스와이프·드래그·입력칸 위에서 시작한 터치는 월 이동에서 제외
       function insideProtected(t) {
@@ -3880,7 +3915,11 @@
       }
 
       function neededDx() {
-        return Math.max(MIN_DX, Math.round((window.innerWidth || 375) * MIN_W_RATIO));
+        return Math.max(MIN_DX, Math.round((deck.clientWidth || window.innerWidth || 375) * MIN_W_RATIO));
+      }
+
+      function deckWidth() {
+        return deck.clientWidth || window.innerWidth || 375;
       }
 
       function touchById(list, id) {
@@ -3891,38 +3930,197 @@
         return null;
       }
 
-      function onStart(e) {
+      function setX(px) {
+        curX = px;
+        deck.style.transform = 'translate3d(' + px.toFixed(1) + 'px,0,0)';
+      }
+
+      /* transitionend는 상황에 따라 안 올 수 있어서 시간으로도 한 번 더 받아요. */
+      function afterSlide(ms, run) {
+        var done = false;
+        var timer = null;
+        function fire() {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          deck.removeEventListener('transitionend', onSlideEnd);
+          run();
+        }
+        function onSlideEnd(e) {
+          if (e.target === deck && e.propertyName === 'transform') fire();
+        }
+        deck.addEventListener('transitionend', onSlideEnd);
+        timer = setTimeout(fire, ms + 90);
+      }
+
+      function clearAnim() {
+        deck.classList.remove('slide-out', 'slide-in');
+      }
+
+      function settle() {
+        clearAnim();
+        deck.style.transitionDuration = '';
+        deck.style.transform = '';
+        curX = 0;
+        dragged = false;
+      }
+
+      /* 기준을 못 넘겼을 때: 제자리로 부드럽게 돌아와요. */
+      function slideBack() {
+        if (!dragged && !deck.style.transform) { settle(); return; }
+        deck.classList.add('slide-out');
+        setX(0);
+        afterSlide(BACK_MS, settle);
+      }
+
+      /* 지금 화면을 그대로 복제해 두고, 새 달 화면을 바로 옆에 붙여 함께 밀어요.
+         그래서 넘어가는 동안에도 화면이 비지 않고 두 달이 이어져 보여요. */
+      function makeGhost(x, w) {
+        if (!frame) return null;
+        var g;
+        try {
+          g = deck.cloneNode(true);
+        } catch (e) {
+          return null;
+        }
+        if (!g) return null;
+        g.removeAttribute('id');
+        Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+        g.classList.remove('slide-out', 'slide-in');
+        g.classList.add('month-ghost');
+        g.style.width = w + 'px';
+        g.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+        frame.appendChild(g);
+        return g;
+      }
+
+      /* 기준을 넘겼을 때: 지금 화면은 밀려 나가고 새 달이 바로 뒤따라 들어와요.
+         dir 1 → 오른쪽으로(이전 달), dir -1 → 왼쪽으로(다음 달) */
+      function slideToMonth(dir) {
+        busy = true;
+        var W = deckWidth();
+        var fromX = curX;                 // 손을 뗀 자리
+        var toX = fromX - dir * W;        // 새 달이 붙어서 들어올 자리
+        var dist = Math.abs(toX);
+        var ms = Math.max(190, Math.min(280, Math.round(IN_MS * (dist / W) + 95)));
+        var ghost = makeGhost(fromX, W);
+
+        // 새 달로 바꿔서 반대쪽 끝에 붙여 둬요 (지금 화면은 ghost가 맡아요)
+        clearAnim();
+        deck.style.transitionDuration = '';
+        setX(toX);
+        shiftMonth(dir > 0 ? -1 : 1);
+        void deck.offsetWidth;
+
+        deck.classList.add('slide-in');
+        deck.style.transitionDuration = ms + 'ms';
+        if (ghost) ghost.style.transition = 'transform ' + ms + 'ms ' + EASE;
+
+        // 한 프레임 뒤에 0으로 보내야 transition이 확실히 걸려요
+        requestAnimationFrame(function () {
+          setX(0);
+          if (ghost) ghost.style.transform = 'translate3d(' + (dir * (W + 14)).toFixed(1) + 'px,0,0)';
+          afterSlide(ms, function () {
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            deck.style.transitionDuration = '';
+            settle();
+            busy = false;
+            suppressClickUntil = Date.now() + 220;
+          });
+        });
+      }
+
+      function resetTouch() {
         start = null;
+        axis = null;
+      }
+
+      function onStart(e) {
+        resetTouch();
+        dragged = false;
+        if (busy) return;
         if (e.touches && e.touches.length !== 1) return;
         if (anySheetOpen()) return;
+        if (drag || pdrag) return;
         if (insideProtected(e.target)) return;
         var t = e.touches ? e.touches[0] : e;
         if (!t) return;
         start = { id: t.identifier, x: t.clientX, y: t.clientY };
       }
 
-      function onEnd(e) {
-        var s = start;
-        start = null;
-        if (!s) return;
-        if (anySheetOpen()) return;
-        if (drag || pdrag) return;
-        var t = e.changedTouches ? touchById(e.changedTouches, s.id) : e;
+      function onMove(e) {
+        if (!start || busy) return;
+        if (e.touches && e.touches.length > 1) {
+          // 두 손가락이 되면 확대/스크롤로 보고 손을 떼요
+          var wasX = axis === 'x' || dragged;
+          resetTouch();
+          if (wasX) slideBack();
+          return;
+        }
+        var t = e.touches ? touchById(e.touches, start.id) : e;
         if (!t) return;
-        var dx = t.clientX - s.x;
-        var dy = t.clientY - s.y;
-        if (Math.abs(dx) < neededDx()) return;
-        if (Math.abs(dy) >= MAX_DY) return;
-        if (!(Math.abs(dx) > Math.abs(dy) * RATIO)) return;
-        // 달이 넘어갈 때는 밑에 있던 버튼이 같이 눌리지 않게 클릭을 막아요
+        var dx = t.clientX - start.x;
+        var dy = t.clientY - start.y;
+
+        if (axis === null) {
+          if (Math.abs(dx) < DEAD_ZONE && Math.abs(dy) < DEAD_ZONE) return;
+          // 세로로 먼저 움직였으면 스크롤이에요. 화면은 절대 흔들지 않아요.
+          if (Math.abs(dy) >= Math.abs(dx)) { axis = 'y'; start = null; return; }
+          if (!(Math.abs(dx) > DEAD_ZONE && Math.abs(dx) > Math.abs(dy) * RATIO)) return;
+          // 항목을 끌거나 스와이프하는 중이면 월 이동은 하지 않아요
+          if (drag || pdrag) { resetTouch(); return; }
+          axis = 'x';
+        }
+        if (axis !== 'x') return;
+
         if (e.cancelable) e.preventDefault();
-        if (dx > 0) $('prevMonth').click();
-        else $('nextMonth').click();
+        dragged = true;
+        var limit = deckWidth() * 0.98;
+        var x = dx;
+        if (Math.abs(x) > limit) {
+          // 끝까지 넘어간 뒤에는 손가락보다 조금만 더 따라가요
+          x = (x < 0 ? -1 : 1) * (limit + (Math.abs(x) - limit) * 0.25);
+        }
+        setX(x);
       }
 
-      document.addEventListener('touchstart', onStart, { passive: true });
-      document.addEventListener('touchend', onEnd);
-      document.addEventListener('touchcancel', function () { start = null; });
+      function onEnd(e) {
+        var s = start;
+        var ax = axis;
+        resetTouch();
+        if (!s) return;
+        if (ax !== 'x') return;
+
+        var t = e.changedTouches ? touchById(e.changedTouches, s.id) : e;
+        if (!t) { slideBack(); return; }
+
+        var dx = t.clientX - s.x;
+        var pass = Math.abs(dx) >= neededDx() && !drag && !pdrag;
+        if (!pass) { slideBack(); return; }
+
+        // 넘어갈 때는 밑에 있던 버튼이 같이 눌리지 않게 클릭을 막아요
+        if (e.cancelable) e.preventDefault();
+        suppressClickUntil = Date.now() + 420;
+        slideToMonth(dx > 0 ? 1 : -1);
+      }
+
+      function onCancel() {
+        var wasX = axis === 'x' || dragged;
+        resetTouch();
+        if (wasX) slideBack();
+      }
+
+      deck.addEventListener('touchstart', onStart, { passive: true });
+      deck.addEventListener('touchmove', onMove, { passive: false });
+      deck.addEventListener('touchend', onEnd);
+      deck.addEventListener('touchcancel', onCancel);
+
+      // 슬라이드가 도는 동안에는 화면 위 버튼이 눌리지 않게 해요
+      document.addEventListener('click', function (e) {
+        if (!busy) return;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
     }
 
     /* =========================================================
@@ -3976,18 +4174,21 @@
     /* =========================================================
        8. 이벤트 연결
        ========================================================= */
+    /* 달 이동은 화살표 버튼과 좌우 슬라이드가 같은 길을 쓰도록 한 곳에 둡니다. */
+    function shiftMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      revealedIds = {};
+      render();
+    }
+
     function bindEvents() {
       $('prevMonth').addEventListener('click', function () {
-        viewMonth--;
-        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-        revealedIds = {};
-        render();
+        shiftMonth(-1);
       });
       $('nextMonth').addEventListener('click', function () {
-        viewMonth++;
-        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-        revealedIds = {};
-        render();
+        shiftMonth(1);
       });
 
       $('namePresets').addEventListener('click', function (e) {
