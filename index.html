@@ -655,6 +655,11 @@
       padding: 12px 12px 11px; margin-top: 10px; box-shadow: var(--shadow);
     }
     .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    /* 제목+월별·메모 칩과 합계 줄이 좁은 화면에서도 겹치지 않게 간격을 조금 당긴다 */
+    .plan-sec[data-sec="month"] .plan-head,
+    .plan-sec[data-sec="wish"] .plan-head { gap: 6px; }
+    .plan-sec[data-sec="month"] .plan-right,
+    .plan-sec[data-sec="wish"] .plan-right { gap: 6px; }
     .plan-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .plan-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .plan-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
@@ -732,15 +737,15 @@
     .plan-open:active { background: var(--accent-soft); }
     /* 제목 옆 크고 또렷한 탭 버튼(월별 > · 메모 >) */
     .plan-title .plan-more {
-      display: inline-flex; align-items: center; gap: 0; flex: none; margin-left: 1px;
-      padding: 4px 7px 4px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 0; flex: none; margin-left: 7px;
+      padding: 4px 6px 4px 7px; border-radius: 999px;
       font-size: 13px; font-weight: 800; letter-spacing: -.3px; line-height: 1.15;
       background: var(--accent-soft); color: var(--accent-ink);
       border: 1px solid var(--accent); box-sizing: border-box;
     }
     .plan-title .plan-more svg { width: 12px; height: 12px; color: var(--accent-ink); flex: none; }
     @media (max-width: 359px) {
-      .plan-title .plan-more { padding: 4px 6px 4px 8px; font-size: 12px; }
+      .plan-title .plan-more { padding: 4px 5px 4px 6px; font-size: 12px; margin-left: 6px; }
       .plan-title .plan-more svg { width: 11px; height: 11px; }
     }
 
@@ -798,33 +803,40 @@
     }
 
     /* ---------- 위시리스트 메모 시트 (Urgent · Not Urgent) ---------- */
-    .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* 메모는 쓰는 칸이라 시트 바깥 여백과 칸 안쪽 여백을 줄여 폭·높이를 넓게 쓴다 */
+    .sheet.sheet-memo {
+      padding-left: 8px; padding-right: 8px;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      max-height: 95vh;
+    }
+    .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .wm-col {
       display: flex; flex-direction: column; min-width: 0;
       background: var(--card-2); border: 1px solid var(--line); border-radius: 16px;
-      padding: 10px 9px 10px;
+      padding: 8px 5px 8px;
     }
     .wm-head {
-      display: flex; align-items: center; gap: 5px; margin: 0 0 8px;
+      display: flex; align-items: center; gap: 5px; margin: 0 0 7px; padding: 0 1px;
       font-size: 14.5px; font-weight: 800; letter-spacing: -.3px;
     }
     .wm-head .wm-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex: none; }
     .wm-col.not .wm-dot { background: var(--line-strong); }
     .wm-area {
-      width: 100%; min-height: 46vh; flex: 1; resize: none;
+      width: 100%; min-height: 50vh; flex: 1; resize: none;
       border: 1px solid var(--line); border-radius: 12px;
       background: var(--card); color: var(--text);
-      padding: 10px 10px 12px; font-family: inherit;
+      padding: 9px 7px 11px; font-family: inherit;
       font-size: 14px; line-height: 1.55; letter-spacing: -.2px;
       -webkit-appearance: none; appearance: none;
     }
     .wm-area::placeholder { color: var(--muted); opacity: .85; }
     .wm-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     @media (max-width: 359px) {
-      .wm-grid { gap: 7px; }
-      .wm-col { padding: 9px 7px; }
+      .sheet.sheet-memo { padding-left: 6px; padding-right: 6px; }
+      .wm-grid { gap: 5px; }
+      .wm-col { padding: 7px 5px 7px; }
       .wm-head { font-size: 13.5px; }
-      .wm-area { font-size: 13.5px; padding: 9px 8px 10px; min-height: 44vh; }
+      .wm-area { font-size: 13.5px; padding: 8px 7px 10px; min-height: 47vh; }
     }
 
     /* ---------- 연도·월 선택 ---------- */
@@ -1353,7 +1365,7 @@
 
   <!-- 위시리스트 메모 시트 (Urgent · Not Urgent) -->
   <div class="backdrop" id="wishMemoBackdrop">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wishMemoTitle">
+    <div class="sheet sheet-memo" role="dialog" aria-modal="true" aria-labelledby="wishMemoTitle">
       <div class="grab"></div>
       <div class="sheet-head">
         <h3 id="wishMemoTitle">위시리스트 메모</h3>
