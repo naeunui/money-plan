@@ -2554,7 +2554,8 @@
         $('edTitle').textContent = g.title + ' 추가';
         fName.value = '';
         fAmount.value = '';
-        fDay.value = '';
+        /* 신용카드만 오늘 날짜를 기본으로 채워 둔다(지우거나 고쳐 쓸 수 있음). */
+        fDay.value = ed.group === 'credit' ? String(new Date().getDate()) : '';
         $('fRecurring').checked = g.rec;
         $('fInstall').checked = false;
         $('fInstNo').value = '';
