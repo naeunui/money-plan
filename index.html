@@ -682,6 +682,75 @@
     .point-hint { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .point-count { font-size: 13.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+    /* 구매예정 제목을 눌러 월별로 보기 */
+    .plan-open {
+      border: none; background: transparent; color: var(--text); font-family: inherit;
+      padding: 3px 3px 3px 0; margin: -3px 0; cursor: pointer; border-radius: 10px;
+      text-align: left; -webkit-appearance: none; appearance: none;
+      overflow: hidden;
+    }
+    .plan-open > span { min-width: 0; }
+    .plan-open > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
+    .plan-open:active { background: var(--accent-soft); }
+    .plan-title .plan-more {
+      display: inline-flex; align-items: center; gap: 1px; flex: none; margin-left: 1px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: -.1px; color: var(--muted);
+    }
+    .plan-title .plan-more svg { width: 11px; height: 11px; color: var(--muted); }
+
+    /* ---------- 구매예정 월별 보기 시트 ---------- */
+    .pm-list { display: flex; flex-direction: column; gap: 9px; }
+    .pm-month {
+      border: 1px solid var(--line); background: var(--card-2);
+      border-radius: 16px; padding: 2px;
+    }
+    .pm-month.cur { border-color: var(--accent); background: var(--card); }
+    .pm-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+      border: none; background: transparent; color: var(--text); font-family: inherit;
+      padding: 10px 10px 9px; cursor: pointer; text-align: left; border-radius: 13px;
+    }
+    .pm-head:active { background: var(--accent-soft); }
+    .pm-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pm-year {
+      font-size: 16.5px; font-weight: 800; letter-spacing: -.3px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pm-badge {
+      font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; flex: none;
+    }
+    .pm-right { display: flex; align-items: center; gap: 5px; flex: none; }
+    .pm-sum {
+      font-size: 13px; font-weight: 800; color: var(--muted);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pm-go { display: grid; place-items: center; color: var(--muted); }
+    .pm-go svg { width: 15px; height: 15px; }
+    .pm-items { display: flex; flex-direction: column; padding: 1px 10px 8px; }
+    .pm-row {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 0; border-top: 1px solid var(--line);
+    }
+    .pm-row:first-child { border-top: none; }
+    .pm-rank {
+      flex: none; width: 17px; font-size: 13px; font-weight: 800;
+      color: var(--accent-ink); font-variant-numeric: tabular-nums;
+    }
+    .pm-name {
+      flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -.2px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pm-name .i-cat { font-size: 10.5px; padding: 1px 4px; margin-left: 4px; vertical-align: 1px; }
+    .pm-amt {
+      flex: none; font-size: 14.5px; font-weight: 800; color: var(--accent-ink);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pm-none {
+      font-size: 14px; color: var(--muted); line-height: 1.6;
+      text-align: center; padding: 30px 8px 24px; margin: 0;
+    }
+
     /* ---------- 연도·월 선택 ---------- */
     .year-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .year-row .yr { font-size: 18px; font-weight: 800; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
@@ -1183,6 +1252,21 @@
     </div>
   </div>
 
+  <!-- 이번달 구매예정 월별 보기 시트 -->
+  <div class="backdrop" id="planMonthsBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="planMonthsTitle">
+      <div class="grab"></div>
+      <div class="sheet-head">
+        <h3 id="planMonthsTitle">구매예정 월별 보기</h3>
+        <button class="x-btn" id="planMonthsClose" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="hint-line" style="margin:0 0 10px" id="planMonthsHint">달을 누르면 그 달 화면으로 이동해요</p>
+      <div id="planMonthSheetBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1237,6 +1321,7 @@
       star:    '<path d="M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/>',
       gift:    '<rect x="3.8" y="9.5" width="16.4" height="10.8" rx="2.2"/><path d="M3.8 13.6h16.4"/><path d="M12 9.5v10.8"/><path d="M12 9.5S9.8 9.5 8.7 8.4a2.35 2.35 0 0 1 3.3-3.3c1.1 1.1 0 4.4 0 4.4z"/><path d="M12 9.5s2.2 0 3.3-1.1a2.35 2.35 0 0 0-3.3-3.3c-1.1 1.1 0 4.4 0 4.4z"/>',
       swap:    '<path d="M8 20V5"/><path d="M4.5 8.5L8 5l3.5 3.5"/><path d="M16 4v15"/><path d="M12.5 15.5L16 19l3.5-3.5"/>',
+      chevR:   '<path d="M9.5 6l6 6-6 6"/>',
       sparkle: '<path d="M12 3.5l1.7 4.9 4.8 1.6-4.8 1.6L12 16.5l-1.7-4.9L5.5 10l4.8-1.6z"/><path d="M18.5 15.5l.7 1.9 1.8.6-1.8.6-.7 1.9-.7-1.9-1.8-.6 1.8-.6z"/>',
       repeat:  '<path d="M4.5 10.5h11"/><path d="M12.5 7.5l3 3-3 3"/><path d="M19.5 13.5h-11"/><path d="M11.5 16.5l-3-3 3-3"/>',
       receipt: '<path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.5 6 18.9z"/><path d="M9 8.5h6M9 12h6"/>',
@@ -2052,7 +2137,12 @@
 
       return '<section class="plan-sec" data-sec="' + section + '">' +
         '<div class="plan-head">' +
-          '<h2 class="plan-title">' + icon(meta.icon) + '<span>' + meta.title + '</span></h2>' +
+          (section === 'month'
+            ? '<button class="plan-title plan-open" type="button" data-plan-months="1" aria-haspopup="dialog" aria-label="이번달 구매예정 월별로 보기">' +
+                icon(meta.icon) + '<span>' + meta.title + '</span>' +
+                '<span class="plan-more">월별' + icon('chevR') + '</span>' +
+              '</button>'
+            : '<h2 class="plan-title">' + icon(meta.icon) + '<span>' + meta.title + '</span></h2>') +
           '<div class="plan-right">' +
             '<span class="plan-sum">' + (list.length ? '합계 ' + won(total) : '0원') + '</span>' +
             '<button class="add-mini" type="button" data-plan-add="' + section + '" aria-label="' + meta.title + ' 추가">' + icon('plus') + '</button>' +
@@ -3004,6 +3094,73 @@
     }
 
     /* =========================================================
+       7-B-2. 이번달 구매예정 월별 모아보기
+       ========================================================= */
+    function purchaseMonthKeys() {
+      var p = state.purchases || {};
+      return Object.keys(p).filter(function (k) {
+        return /^\d{4}-\d{2}$/.test(k) && Array.isArray(p[k]) && p[k].length > 0;
+      }).sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); });
+    }
+
+    function planMonthRowHTML(it, i) {
+      var locked = !!(it.isPrivate && !revealedIds[it.id]);
+      var nameHtml = locked
+        ? '<span class="lock-name">' + icon('lock', 12) + '비공개</span>'
+        : (esc(it.name) + (it.category ? '<span class="i-cat">' + esc(it.category) + '</span>' : ''));
+      return '<div class="pm-row">' +
+        '<span class="pm-rank">' + (i + 1) + '.</span>' +
+        '<span class="pm-name">' + nameHtml + '</span>' +
+        '<span class="pm-amt">' + won(it.amount) + '</span>' +
+      '</div>';
+    }
+
+    function planMonthSheetHTML() {
+      var keys = purchaseMonthKeys();
+      if (!keys.length) {
+        return '<p class="pm-none">아직 어느 달에도 구매예정이 없어요.<br>카드의 + 로 살 것을 적으면 달마다 모아 볼 수 있어요.</p>';
+      }
+      var cur = currentKey();
+      var todayKey = monthKey(now.getFullYear(), now.getMonth());
+      var html = '<div class="pm-list">';
+      keys.forEach(function (k) {
+        var list = planList('month', k);
+        var total = planTotal(list);
+        var y = Number(k.split('-')[0]);
+        var m = Number(k.split('-')[1]);
+        var isCur = k === cur;
+        var badge = isCur ? (k === todayKey ? '이번 달' : '보고 있는 달')
+          : (k === todayKey ? '이번 달' : '');
+        html += '<section class="pm-month' + (isCur ? ' cur' : '') + '">' +
+          '<button class="pm-head" type="button" data-pm-go="' + k + '" aria-label="' + y + '년 ' + m + '월로 이동">' +
+            '<span class="pm-title">' +
+              '<span class="pm-year">' + y + '년 ' + m + '월</span>' +
+              (badge ? '<span class="pm-badge">' + badge + '</span>' : '') +
+            '</span>' +
+            '<span class="pm-right">' +
+              '<span class="pm-sum">' + list.length + '건 · 합계 ' + won(total) + '</span>' +
+              '<span class="pm-go">' + icon('chevR') + '</span>' +
+            '</span>' +
+          '</button>' +
+          '<div class="pm-items">' + list.map(planMonthRowHTML).join('') + '</div>' +
+        '</section>';
+      });
+      return html + '</div>';
+    }
+
+    function openPlanMonths() {
+      $('planMonthSheetBody').innerHTML = planMonthSheetHTML();
+      $('planMonthsHint').style.display = purchaseMonthKeys().length ? '' : 'none';
+      $('planMonthsBackdrop').classList.add('open');
+      document.body.classList.add('locked');
+    }
+
+    function closePlanMonths() {
+      $('planMonthsBackdrop').classList.remove('open');
+      document.body.classList.remove('locked');
+    }
+
+    /* =========================================================
        7-C. 구매예정 · 위시리스트
        ========================================================= */
     var ped = null;
@@ -3767,6 +3924,8 @@
 
       // 구매예정 · 위시리스트 · 포인트구매
       el.planWrap.addEventListener('click', function (e) {
+        var pmBtn = e.target.closest('[data-plan-months]');
+        if (pmBtn) { openPlanMonths(); return; }
         var more = e.target.closest('[data-more]');
         if (more) {
           expandedGroups[more.dataset.more] = !expandedGroups[more.dataset.more];
@@ -3834,6 +3993,18 @@
       });
 
       $('planClose').addEventListener('click', closePlanEditor);
+      $('planMonthsClose').addEventListener('click', closePlanMonths);
+      $('planMonthsBackdrop').addEventListener('click', function (e) {
+        if (e.target === this) closePlanMonths();
+      });
+      $('planMonthSheetBody').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-pm-go]');
+        if (!b) return;
+        var p = b.dataset.pmGo.split('-');
+        jumpToMonth(Number(p[0]), Number(p[1]) - 1);
+        closePlanMonths();
+        toast(Number(p[0]) + '년 ' + Number(p[1]) + '월로 이동했어요');
+      });
       $('planCancel').addEventListener('click', closePlanEditor);
       $('planSave').addEventListener('click', savePlanEditor);
       $('planDelete').addEventListener('click', deletePlanItem);
@@ -3990,6 +4161,7 @@
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
         if ($('sheetBackdrop').classList.contains('open')) closeEditor();
+        else if ($('planMonthsBackdrop').classList.contains('open')) closePlanMonths();
         else if ($('planBackdrop').classList.contains('open')) closePlanEditor();
         else if ($('monthBackdrop').classList.contains('open')) closeMonthPicker();
         else if ($('themeBackdrop').classList.contains('open')) closeTheme();
