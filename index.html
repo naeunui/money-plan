@@ -689,23 +689,24 @@
       padding: 12px 12px 11px; margin-top: 10px; box-shadow: var(--shadow);
     }
     .plan-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    /* 제목+월별·메모 칩과 합계가 한 줄에서 겹치지 않게 간격을 조금 당긴다 */
+    /* 제목+월별·메모 칩과 합계 줄이 좁은 화면에서도 겹치지 않게 간격을 조금 당긴다 */
     .plan-sec[data-sec="month"] .plan-head,
     .plan-sec[data-sec="wish"] .plan-head { gap: 4px; }
-    .plan-sec .plan-right { margin-left: auto; }
-    .plan-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .plan-title { display: flex; align-items: center; gap: 6px; min-width: 0; flex: none; }
     .plan-title svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
     .plan-title span { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
     .plan-right { display: flex; align-items: center; gap: 7px; flex: none; }
-    /* 합계는 월별·메모 칩 바로 오른쪽에 붙고, 자리가 모자라면 살짝 줄어든다 */
+    /* 합계가 없는 카드(포인트구매)의 `+`는 오른쪽 끝에 그대로 둔다 */
+    .plan-sec[data-sec="point"] .plan-right { margin-left: auto; }
+    /* 합계는 `+` 버튼 바로 왼쪽에 붙고, 남는 자리는 왼쪽(제목과 합계 사이: 월별·메모 칩 오른쪽)에 생긴다 */
     .plan-sum {
       font-size: 14px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums;
-      white-space: nowrap; flex: 0 1 auto; min-width: 0;
-      overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; flex: none; margin-left: auto;
     }
-    /* 아주 좁은 화면에서는 합계만 다음 줄로 내린다 */
-    @media (max-width: 399px) {
-      .plan-sec .plan-sum { order: 3; flex: 1 1 100%; text-align: right; margin-top: 2px; overflow: visible; }
+    /* 아주 좁아 한 줄에 다 안 들어가면 합계만 다음 줄 오른쪽(`+` 아래)으로 내린다 */
+    @media (max-width: 419px) {
+      .plan-sec .plan-sum { order: 3; flex: 1 1 100%; text-align: right; margin-top: 2px; margin-left: 0; }
+      .plan-sec .plan-right { margin-left: auto; }
     }
     .plan-hint { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .plan-list {
